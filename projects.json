@@ -1,0 +1,24 @@
+[
+  {
+    "groupName": "🌐 Web Apps & Tools",
+    "projects": [
+      {
+        "title": "P&L Calculator",
+        "description": "Kalkulator otomatis hitung kalkulasi profit & loss untuk forex trading.",
+        "tags": ["JS", "Web Tool"],
+        "demoUrl": "./pnl-calc/",
+        "repoUrl": "https://github.com",
+        "isProtected": false
+      },
+      {
+        "title": "Internal System Dashboard",
+        "description": "Dashboard manajemen internal (Private / Rahasia).",
+        "tags": ["Supabase", "Tailwind"],
+        "demoUrl": "./secret-project/",
+        "repoUrl": "",
+        "isProtected": true,
+        "pin": "2026"
+      }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Proyek Rahasia</title>
+
+  <!-- SCRIPT KUNCI FOLDER (Taro di paling atas head) -->
+  <script>
+    // Cek apakah user udah lolos verifikasi PIN dari landing page
+    const isAllowed = sessionStorage.getItem('access_granted_./secret-project/');
+    
+    if (!isAllowed) {
+      alert('Akses Ditolak! Anda harus memasukkan PIN dari halaman utama.');
+      window.location.href = '../index.html'; // Usir balik ke landing page
+    }
+  </script>
+</head>
+<body class="bg-black text-white p-10">
+  <h1>🎉 Selamat! Ini Halaman Rahasia / Internal</h1>
+  <p>Halaman ini terproteksi dan cuma bisa dibuka kalau PIN-nya bener.</p>
+</body>
+</html>

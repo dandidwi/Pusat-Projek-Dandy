@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dandy | Vibe Coding Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col justify-between p-6 md:p-12">
+
+  <main class="max-w-4xl mx-auto w-full space-y-12">
+    <!-- Header -->
+    <header class="space-y-3">
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">
+        Vibe Coding Projects ⚡
+      </h1>
+      <p class="text-slate-400 text-lg">
+        Kumpulan eksperimen dan side-project hasil corat-coret AI.
+      </p>
+    </header>
+
+    <!-- Main Container -->
+    <div id="main-container" class="space-y-10">
+      <p class="text-slate-500">Memuat proyek...</p>
+    </div>
+  </main>
+
+  <!-- MODAL INPUT PIN -->
+  <div id="pin-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-sm w-full space-y-4 text-center shadow-2xl">
+      <div class="text-3xl">🔒</div>
+      <h3 class="text-xl font-bold text-white">Akses Terkunci</h3>
+      <p class="text-xs text-slate-400">Masukkan 4-digit PIN untuk membuka demo proyek ini.</p>
+      
+      <input type="password" id="pin-input" maxlength="8" placeholder="Masukkan PIN" class="w-full text-center tracking-widest text-lg font-bold px-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-blue-500">
+      <p id="pin-error" class="text-xs text-red-400 hidden">PIN Salah! Coba lagi.</p>
+
+      <div class="flex gap-2">
+        <button onclick="closePinModal()" class="w-1/2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-semibold transition">Batal</button>
+        <button onclick="verifyPin()" class="w-1/2 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs text-white font-semibold transition">Buka Akses</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="max-w-4xl mx-auto w-full text-center text-xs text-slate-600 pt-12">
+    © 2026 Dandy Dwi • Built with vibe coding ⚡
+  </footer>
+
+  <script>
+    let activeTargetUrl = '';
+    let activeCorrectPin = '';
+
+    fetch('./projects.json')
+      .then(res => res.json())
+      .then(groups => {
+        const mainContainer = document.getElementById('main-container');
+        mainContainer.innerHTML = '';
+
+        groups.forEach(group => {
+          const groupSection = document.createElement('section');
+          groupSection.className = 'space-y-4';
+
+          let cardsHTML = '';
+
+          group.projects.forEach(proj => {
+            const tagsHTML = proj.tags.map(tag => 
+              `<span class="text-xs px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 mr-1">${tag}</span>`
+            ).join('');
+
+            // Tombol Repo Status
+            let repoBtn = proj.repoUrl 
+              ? `<a href="${proj.repoUrl}" target="_blank" class="text-xs font-semibold px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">GitHub Repo</a>`
+              : `<span class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-800/50 text-slate-500 border border-slate-800">🔒 Private Repo</span>`;
+
+            // Tombol Live Demo (Protect vs Normal)
+            let demoBtn = '';
+            if (proj.isProtected) {
+              demoBtn = `<button onclick="openPinModal('${proj.demoUrl}', '${proj.pin}')" class="text-xs font-semibold px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition flex items-center gap-1">🔒 Locked Demo</button>`;
+            } else {
+              demoBtn = `<a href="${proj.demoUrl}" target="_blank" class="text-xs font-semibold px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition">Live Demo</a>`;
+            }
+
+            cardsHTML += `
+              <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3 gap-2">
+                    <h3 class="text-xl font-bold text-white">${proj.title}</h3>
+                    <div class="flex flex-wrap">${tagsHTML}</div>
+                  </div>
+                  <p class="text-slate-400 text-sm mb-4">${proj.description}</p>
+                </div>
+                <div class="flex items-center gap-3 mt-4">
+                  ${demoBtn}
+                  ${repoBtn}
+                </div>
+              </div>
+            `;
+          });
+
+          groupSection.innerHTML = `
+            <h2 class="text-2xl font-bold text-slate-200 border-b border-slate-800 pb-2 flex items-center gap-2">
+              ${group.groupName}
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+              ${cardsHTML}
+            </div>
+          `;
+          mainContainer.appendChild(groupSection);
+        });
+      });
+
+    // LOGIKA MODAL PIN
+    function openPinModal(targetUrl, pin) {
+      activeTargetUrl = targetUrl;
+      activeCorrectPin = pin;
+      document.getElementById('pin-modal').classList.remove('hidden');
+      document.getElementById('pin-modal').classList.add('flex');
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('flex');
+    }
+
+    function verifyPin() {
+      const input = document.getElementById('pin-input').value;
+      if (input === activeCorrectPin) {
+        // Simpan token verifikasi sementara di SessionStorage
+        sessionStorage.setItem('access_granted_' + activeTargetUrl, 'true');
+        // Redirect ke folder proyek
+        window.location.href = activeTargetUrl;
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
